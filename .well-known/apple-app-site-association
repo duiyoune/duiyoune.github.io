@@ -1,0 +1,21 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "6U4QD54772.com.chenzijie.CoTally"
+        ],
+        "components": [
+          {
+            "/": "/cotally/wechat/",
+            "comment": "CoTally WeChat authentication callback"
+          },
+          {
+            "/": "/cotally/wechat/*",
+            "comment": "CoTally WeChat authentication callback children"
+          }
+        ]
+      }
+    ]
+  }
+}
