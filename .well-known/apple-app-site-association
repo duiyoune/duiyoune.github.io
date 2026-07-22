@@ -13,6 +13,14 @@
           {
             "/": "/cotally/wechat/*",
             "comment": "CoTally WeChat authentication callback children"
+          },
+          {
+            "/": "/cotally/invite",
+            "comment": "CoTally private ledger invitation"
+          },
+          {
+            "/": "/cotally/invite/*",
+            "comment": "CoTally private ledger invitation fallback path"
           }
         ]
       }

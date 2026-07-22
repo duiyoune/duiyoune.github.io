@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <title>打开合记邀请</title>
+  <meta name="description" content="在合记中确认加入共享账本。">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fafafa; color: #111; }
+    main {
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+    }
+    section {
+      width: min(100%, 440px);
+      padding: 32px;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      background: #fff;
+      text-align: center;
+    }
+    .mark {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      place-items: center;
+      border-radius: 14px;
+      background: #ff5a55;
+      color: #fff;
+      font-size: 30px;
+      font-weight: 750;
+    }
+    h1 { margin: 0 0 12px; font-size: 28px; letter-spacing: 0; }
+    p { margin: 0; color: #666; font-size: 16px; line-height: 1.6; }
+    .actions { display: grid; gap: 12px; margin-top: 28px; }
+    .button {
+      display: block;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #ff5a55;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .button[hidden] { display: none; }
+    .note { margin-top: 20px; color: #8e8e93; font-size: 13px; }
+    .error { color: #c9342f; }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <div class="mark" aria-hidden="true">合</div>
+      <h1>加入合记账本</h1>
+      <p id="message">如果没有自动打开合记，请点击下方按钮继续。</p>
+      <div class="actions">
+        <a id="continue" class="button" href="#" rel="noreferrer" hidden>继续打开邀请</a>
+      </div>
+      <p class="note">需要在已安装合记并登录 iCloud 的 iPhone 上操作。</p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const message = document.getElementById("message");
+      const button = document.getElementById("continue");
+
+      try {
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        const payload = params.get("share");
+        if (!payload || !/^[A-Za-z0-9_-]+$/.test(payload)) throw new Error();
+
+        const base64 = payload.replace(/-/g, "+").replace(/_/g, "/")
+          .padEnd(Math.ceil(payload.length / 4) * 4, "=");
+        const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+        const invitation = new URL(new TextDecoder().decode(bytes));
+        const host = invitation.hostname.toLowerCase();
+        const trustedHost = host === "icloud.com"
+          || host.endsWith(".icloud.com")
+          || host === "icloud.com.cn"
+          || host.endsWith(".icloud.com.cn");
+
+        if (invitation.protocol !== "https:"
+            || invitation.username
+            || invitation.password
+            || invitation.port
+            || !trustedHost
+            || !invitation.pathname.startsWith("/share/")) throw new Error();
+
+        button.href = invitation.href;
+        button.hidden = false;
+      } catch {
+        message.textContent = "邀请链接无效或已失效，请让对方重新发送。";
+        message.classList.add("error");
+      }
+    })();
+  </script>
+</body>
+</html>
